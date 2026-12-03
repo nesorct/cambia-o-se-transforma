@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Cambia o se transforma? El laboratorio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --stage:#152a63; --stage-2:#0f1f4c; --card:#ffffff; --ink:#0d1b3e; --ink-soft:#4a5980;
+  --chalk:#f4f7ff; --line:#d7def0; --sun:#ffc93c; --mint:#3ecf9a; --coral:#ff6b6b;
+  --lav:#b08bff; --sky:#5cc8ff; --ok:#1f9d5a; --bad:#d64040; --num:#2743c4;
+  box-sizing:border-box;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%}
+body{
+  margin:0; min-height:100%;
+  background:radial-gradient(120% 90% at 50% 0%, var(--stage) 0%, var(--stage-2) 100%) fixed;
+  color:var(--chalk); font-family:Lexend,"Segoe UI",system-ui,sans-serif; font-weight:400;
+  -webkit-font-smoothing:antialiased; line-height:1.5;
+}
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer; border:none}
+:focus-visible{outline:4px solid var(--sun); outline-offset:3px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important; transition:none!important}}
+.wrap{max-width:960px; margin:0 auto; padding:clamp(14px,3vw,30px) 16px 60px}
+h1,h2,h3{margin:0; letter-spacing:-.01em}
+.titulo{font-size:clamp(2.1rem,7vw,4rem); font-weight:800; line-height:1; text-align:center}
+.titulo span{display:block; color:var(--sun)}
+.sub{color:#c6d2f2; text-align:center; max-width:58ch; margin:14px auto 0; font-size:clamp(1rem,2.2vw,1.2rem)}
+.bloque{background:rgba(255,255,255,.07); border:2px solid rgba(255,255,255,.14); border-radius:20px; padding:clamp(14px,2.6vw,24px); margin-top:18px}
+.bloque label{display:block; font-weight:600; color:#c6d2f2; margin:0 0 6px}
+.campo{width:100%; border-radius:12px; border:2px solid rgba(255,255,255,.25); background:rgba(255,255,255,.95); color:#0d1b3e; font-size:1.1rem; padding:.6em .8em; margin-bottom:12px}
+.btn{border-radius:14px; padding:.6em 1.2em; font-size:clamp(.95rem,2vw,1.1rem); font-weight:600; background:rgba(255,255,255,.12); color:var(--chalk); border:2px solid rgba(255,255,255,.25)}
+.btn:hover:not(:disabled){background:rgba(255,255,255,.22)}
+.btn.principal{background:var(--sun); color:#14203f; border-color:var(--sun); font-weight:800}
+.btn.verde{background:var(--mint); color:#06301f; border-color:var(--mint); font-weight:800}
+.btn.claro{background:#eef2fb; color:#0d1b3e; border-color:#d7def0}
+.btn.claro:hover:not(:disabled){background:#dfe6f7}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.fila{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.centro{justify-content:center}
+.quien{color:#c6d2f2; font-size:.95rem}
+.estrellas{font-weight:800; color:var(--sun); font-size:1.15rem}
+.cabeza{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+.barra-prog{height:12px; background:rgba(255,255,255,.12); border-radius:99px; overflow:hidden; margin:12px 0 4px}
+.barra-prog i{display:block; height:100%; background:linear-gradient(90deg,var(--mint),var(--sun)); border-radius:99px; transition:width .4s}
+
+/* ---------- mapa ---------- */
+.partes{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin-top:18px}
+.parte{background:var(--card); color:var(--ink); border-radius:18px; padding:16px 18px; text-align:left; border:3px solid transparent; display:flex; flex-direction:column; gap:4px; min-height:140px}
+.parte:hover{border-color:var(--sun)}
+.parte .n{font-size:.8rem; font-weight:800; color:var(--ink-soft); letter-spacing:.06em; text-transform:uppercase}
+.parte b{font-size:1.2rem; line-height:1.2}
+.parte small{color:var(--ink-soft)}
+.parte.hecha{border-color:var(--mint)}
+.parte.hecha .n::after{content:" · hecha ✓"; color:var(--ok)}
+.extra{background:rgba(255,255,255,.07); border:2px dashed rgba(255,255,255,.3); border-radius:18px; padding:14px 18px; margin-top:16px}
+.extra a{color:var(--sun); font-weight:600}
+
+/* ---------- tarjetas ---------- */
+.carta{background:var(--card); color:var(--ink); border-radius:22px; padding:clamp(16px,3vw,28px); margin-top:16px}
+.carta h2{font-size:clamp(1.4rem,4vw,2rem); font-weight:800}
+.carta h3{font-size:1.15rem; font-weight:800; margin:18px 0 6px}
+.intro{color:var(--ink-soft); margin:6px 0 0}
+.pistas-ayuda{background:#e9f5ff; border-left:6px solid var(--sky); border-radius:12px; padding:10px 14px; margin:14px 0 0; font-size:.95rem}
+.preg{margin:16px 0 0}
+.preg p{margin:0 0 6px; font-weight:600}
+.preg textarea{width:100%; min-height:72px; border-radius:12px; border:2px solid var(--line); padding:.6em .8em; font-size:1.05rem; color:#0d1b3e; background:#fff; resize:vertical}
+.preg textarea:focus{border-color:var(--num); outline:none}
+.preg .cuenta{font-size:.8rem; color:var(--ink-soft); margin-top:2px}
+.preg .cuenta.ok{color:var(--ok); font-weight:600}
+.aviso-pega{background:#fff3cd; color:#5c4400; border-radius:10px; padding:8px 12px; margin-top:6px; font-size:.92rem}
+.pie{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:20px}
+.falta{color:var(--bad); font-weight:600; font-size:.95rem}
+.res{margin-top:8px; font-weight:600}
+.res.ok{color:var(--ok)} .res.no{color:var(--bad)}
+
+/* ---------- escenas ---------- */
+.escena{background:linear-gradient(#f4f8ff,#e7eefb); border:2px solid var(--line); border-radius:16px; overflow:hidden}
+.escena svg{display:block; width:100%; height:auto}
+.etq{font:700 13px Lexend,"Segoe UI",sans-serif; fill:#4a5980}
+.parejas{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
+@media (max-width:620px){.parejas{grid-template-columns:1fr}}
+.pareja-t{font-weight:800; margin:0 0 6px; text-align:center}
+@keyframes sube{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-55px);opacity:0}}
+.sube{animation:sube 1.5s linear infinite; transform-box:fill-box}
+@keyframes llama{0%,100%{transform:scale(1,1)}50%{transform:scale(.9,1.18)}}
+.llama{transform-box:fill-box; transform-origin:50% 100%; animation:llama .45s ease-in-out infinite}
+@keyframes humo{0%{transform:translateY(0) scale(.6);opacity:.75}100%{transform:translateY(-60px) scale(1.6);opacity:0}}
+.humo{transform-box:fill-box; transform-origin:center; animation:humo 2.2s linear infinite}
+@keyframes aparece{from{opacity:0}to{opacity:1}}
+.aparece{animation:aparece 1.4s ease both}
+@keyframes desaparece{from{opacity:1}to{opacity:0}}
+.desaparece{animation:desaparece 1.4s ease both}
+@keyframes cae{0%{transform:translateY(-40px);opacity:0}30%{opacity:1}100%{transform:translateY(30px);opacity:0}}
+.cae{transform-box:fill-box; animation:cae 1.2s ease-in infinite}
+@keyframes infla{from{transform:scale(.35)}to{transform:scale(1)}}
+.infla{transform-box:fill-box; transform-origin:50% 100%; animation:infla 1.8s ease both}
+@keyframes baja{from{transform:translateY(0)}to{transform:translateY(22px)}}
+.baja{transform-box:fill-box; animation:baja 1.8s ease both}
+@keyframes gira{to{transform:rotate(360deg)}}
+.gira{transform-box:fill-box; transform-origin:center; animation:gira 6s linear infinite}
+
+/* ---------- laboratorio ---------- */
+.exps{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:14px}
+.exp-b{background:var(--card); color:var(--ink); border:3px solid transparent; border-radius:16px; padding:10px 12px; text-align:left; display:flex; flex-direction:column; gap:2px}
+.exp-b:hover{border-color:var(--sun)}
+.exp-b .ico{font-size:1.8rem; line-height:1}
+.exp-b b{font-size:1rem; line-height:1.2}
+.exp-b small{color:var(--ink-soft)}
+.exp-b.hecha{border-color:var(--mint)}
+.lab-grid{display:grid; grid-template-columns:1.1fr 1fr; gap:16px; margin-top:12px; align-items:start}
+@media (max-width:760px){.lab-grid{grid-template-columns:1fr}}
+.acciones{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+.mensaje{margin-top:8px; font-weight:600; min-height:1.5em}
+.mensaje.si{color:var(--ok)} .mensaje.no{color:var(--bad)}
+.paso{border:2px solid var(--line); border-radius:14px; padding:10px 12px; margin-top:10px}
+.paso > b{display:block; margin-bottom:6px}
+.chk{display:flex; align-items:center; gap:8px; padding:4px 0; font-weight:600}
+.chk input{width:20px; height:20px}
+.elige{display:flex; gap:8px; flex-wrap:wrap}
+.elige button{flex:1; min-width:120px; background:#fff; color:#0d1b3e; border:2px solid var(--line); border-radius:12px; padding:.55em .8em; font-weight:800; font-size:1rem}
+.elige button[aria-pressed="true"]{border-color:var(--num); background:#e8edff}
+.elige button.bien{background:var(--ok); color:#fff; border-color:var(--ok)}
+.elige button.mal{background:var(--bad); color:#fff; border-color:var(--bad)}
+
+/* ---------- reto ---------- */
+.item{border:2px solid var(--line); border-radius:14px; padding:10px 12px; margin-top:10px}
+.item p{margin:0 0 6px; font-weight:600}
+.item select{font-family:inherit; font-size:1rem; border-radius:10px; padding:.35em .5em; border:2px solid var(--line); margin:2px 6px 2px 0; max-width:100%}
+.item.bien{border-color:var(--ok); background:#eefaf3}
+.item.mal{border-color:var(--bad); background:#fff1f1}
+.item .porq{font-size:.92rem; color:var(--ink-soft); margin-top:4px}
+
+/* ---------- entrega (también es lo que se imprime) ---------- */
+#entrega .hoja{background:#fff; color:#0d1b3e; border-radius:18px; padding:clamp(16px,3vw,32px); margin-top:16px}
+.hoja h2{font-size:1.6rem}
+.hoja .dato{color:#4a5980; margin:2px 0}
+.hoja h3{margin:18px 0 6px; padding-bottom:4px; border-bottom:2px solid #d7def0; font-size:1.1rem}
+.hoja .r{margin:6px 0 10px}
+.hoja .r p{margin:0}
+.hoja .r .q{font-weight:600}
+.hoja .r .a{white-space:pre-wrap; background:#f6f8fd; border-radius:8px; padding:6px 10px; margin-top:3px}
+.hoja .r .pegado{color:#9a6a00; font-size:.85rem}
+.hoja table{border-collapse:collapse; width:100%; font-size:.95rem}
+.hoja td,.hoja th{border:1px solid #d7def0; padding:4px 8px; text-align:left; vertical-align:top}
+.hoja th{background:#eef2fb}
+@media print{
+  body{background:#fff; color:#000}
+  .no-print{display:none!important}
+  #entrega .hoja{border-radius:0; padding:0; margin:0}
+  .wrap{padding:0; max-width:none}
+  .hoja .r, .hoja tr{break-inside:avoid}
+}
+section{display:none}
+section.activa{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- PORTADA -->
+  <section id="portada" class="activa">
+    <h1 class="titulo">¿Cambia o<span>se transforma?</span></h1>
+    <p class="sub">El laboratorio de los cambios físicos y químicos. Mira, experimenta y decide:
+      después del cambio, ¿es <b>la misma sustancia</b> o ha aparecido <b>una sustancia nueva</b>?
+      Al final entregas tu trabajo.</p>
+    <div class="bloque">
+      <label for="nombre">Tu nombre y apellidos</label>
+      <input class="campo" id="nombre" autocomplete="off">
+      <label for="grupo">Tu grupo</label>
+      <input class="campo" id="grupo" autocomplete="off" placeholder="por ejemplo, 2.º A">
+      <p class="quien" style="margin:0 0 12px">Tu nombre solo se guarda en este ordenador y sale en la hoja que
+        entregas. No se envía a ningún sitio.</p>
+      <div class="fila centro"><button class="btn principal" id="btnEmpezar">Empezar</button></div>
+    </div>
+  </section>
+
+  <!-- MAPA -->
+  <section id="mapa">
+    <div class="cabeza">
+      <div><h2 style="font-size:1.6rem">Tu laboratorio</h2><span class="quien" id="quien"></span></div>
+      <span class="estrellas" id="estrellas"></span>
+    </div>
+    <div class="barra-prog"><i id="prog"></i></div>
+    <span class="quien" id="progTxt"></span>
+    <div class="partes" id="partes"></div>
+    <div class="extra">
+      <b>🧪 ¿Has acabado antes? Dos simulaciones de verdad</b> (gratis y en español, de la Universidad de Colorado):
+      <ul style="margin:6px 0 0; padding-left:20px">
+        <li><a href="https://phet.colorado.edu/es/simulations/states-of-matter-basics" target="_blank" rel="noopener">Estados de la materia: básico</a>
+          — calienta y enfría una sustancia y mira sus partículas. <i>Es un cambio físico: las partículas son las mismas.</i></li>
+        <li><a href="https://phet.colorado.edu/es/simulations/reactants-products-and-leftovers" target="_blank" rel="noopener">Reactivos, productos y sobrantes</a>
+          — con las piezas de unas moléculas se forman otras. <i>Es un cambio químico: aparece algo nuevo.</i></li>
+      </ul>
+    </div>
+    <div class="fila centro" style="margin-top:22px">
+      <button class="btn verde" id="btnEntregar">Ver mi trabajo y entregarlo</button>
+    </div>
+  </section>
+
+  <!-- PARTE 1 -->
+  <section id="vGancho">
+    <div class="fila"><button class="btn volver">← Volver</button></div>
+    <div class="carta" id="cartaGancho"></div>
+  </section>
+
+  <!-- PARTE 2: lista de experimentos -->
+  <section id="vLab">
+    <div class="fila"><button class="btn volver">← Volver</button></div>
+    <div class="carta">
+      <span class="quien" style="color:var(--ink-soft)">Parte 2</span>
+      <h2>El laboratorio</h2>
+      <p class="intro">Siete experimentos. En cada uno: haz el cambio, <b>intenta volver atrás</b>, marca las pistas que has
+        visto y decide si es un cambio físico o químico.</p>
+      <div class="exps" id="exps"></div>
+    </div>
+  </section>
+
+  <!-- PARTE 2: un experimento -->
+  <section id="vExp">
+    <div class="fila"><button class="btn" id="btnAlLab">← Volver al laboratorio</button></div>
+    <div class="carta" id="cartaExp"></div>
+  </section>
+
+  <!-- PARTE 3 -->
+  <section id="vReto">
+    <div class="fila"><button class="btn volver">← Volver</button></div>
+    <div class="carta" id="cartaReto"></div>
+  </section>
+
+  <!-- ENTREGA -->
+  <section id="entrega">
+    <div class="fila no-print">
+      <button class="btn volver">← Volver</button>
+      <button class="btn principal" id="btnPdf">Guardar en PDF / imprimir</button>
+      <button class="btn" id="btnTxt">Descargar como texto</button>
+    </div>
+    <p class="quien no-print" id="notaEntrega"></p>
+    <div class="hoja" id="hoja"></div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* =====================================================================
+   ¿CAMBIA O SE TRANSFORMA? (3-dic-2026) · Ámbito 2.º ESO · FQ 4, cambios físicos y químicos.
+   Las palabras y las cinco pistas son las de la hoja de la sesión 0 («¿Cambia o se transforma?»):
+   la misma sustancia / una sustancia nueva; color, gas, olor, luz o calor, no se puede volver atrás.
+   El clasificador de la hoja NO se repite aquí: lo pidió así el profesor.
+     Parte 1  el gancho: tres parejas (una física y una química) con su antes y su después
+     Parte 2  el laboratorio: siete experimentos animados que se hacen y se intentan deshacer
+     Parte 3  el reto: siete situaciones nuevas (ninguna de la hoja ni del laboratorio) y dos preguntas
+   Sin servidor ni cuentas: todo se guarda en el navegador del alumno y sale en la hoja que entrega.
+   ===================================================================== */
+const MIN = 20;
+const PISTAS = [["color","Cambia el color"],["gas","Sale un gas (burbujas, humo)"],["olor","Aparece un olor nuevo"],
+                ["luz","Da luz o calor"],["atras","No se puede volver atrás"]];
+
+/* ---------------------------------------------------------------- las escenas (SVG 320 × 190) */
+const AGUA = '#8fcdf7', VIDRIO = '#5a6b8c';
+const mesa = '<rect x="0" y="170" width="320" height="20" fill="#d8b98f"/><rect x="0" y="170" width="320" height="3" fill="#b99467"/>';
+function etq(t){ return '<text class="etq" x="12" y="22">'+t+'</text>'; }
+function sol(){ return '<g class="gira"><circle cx="280" cy="35" r="14" fill="#ffc93c"/>'+
+  [0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180; return '<line x1="'+(280+20*Math.cos(r)).toFixed(1)+'" y1="'+(35+20*Math.sin(r)).toFixed(1)+'" x2="'+(280+27*Math.cos(r)).toFixed(1)+'" y2="'+(35+27*Math.sin(r)).toFixed(1)+'" stroke="#ffb300" stroke-width="3" stroke-linecap="round"/>';}).join("")+'</g>'; }
+function frio(){ return '<g><rect x="250" y="16" width="56" height="40" rx="6" fill="#dff3ff" stroke="#7fb6d8" stroke-width="2"/>'+
+  '<text x="278" y="42" text-anchor="middle" font-size="20">❄️</text></g>'; }
+function mechero(x, encendido){
+  let s = '<rect x="'+(x-16)+'" y="150" width="32" height="20" rx="4" fill="#6b7a99"/><rect x="'+(x-5)+'" y="140" width="10" height="12" fill="#8a97b3"/>';
+  if(encendido) s += '<path class="llama" d="M'+x+' 104 C '+(x+14)+' 122, '+(x+10)+' 140, '+x+' 140 C '+(x-10)+' 140, '+(x-14)+' 122, '+x+' 104 Z" fill="#ff8a2a"/>'+
+                     '<path class="llama" d="M'+x+' 118 C '+(x+7)+' 128, '+(x+5)+' 140, '+x+' 140 C '+(x-5)+' 140, '+(x-7)+' 128, '+x+' 118 Z" fill="#ffd24a"/>';
+  return s;
+}
+function burbujas(x0, x1, yb, n){ let s=''; for(let i=0;i<n;i++){ const x=x0+(x1-x0)*((i*37)%100)/100; s+='<circle class="sube" cx="'+x.toFixed(1)+'" cy="'+yb+'" r="'+(2+i%3)+'" fill="#fff" stroke="#7fb6d8" style="animation-delay:'+(i*0.17).toFixed(2)+'s"/>'; } return s; }
+function humo(x, y, color){ let s=''; for(let i=0;i<4;i++) s+='<circle class="humo" cx="'+(x+(i%2?8:-8))+'" cy="'+y+'" r="9" fill="'+(color||'#9aa3b5')+'" style="animation-delay:'+(i*0.5)+'s"/>'; return s; }
+function vaso(x, y, w, h, nivel, liquido, extra){
+  return '<path d="M'+x+' '+y+' L '+(x+4)+' '+(y+h)+' L '+(x+w-4)+' '+(y+h)+' L '+(x+w)+' '+y+'" fill="#ffffff" fill-opacity=".5"/>'+
+    (nivel!==null ? '<path d="M'+(x+2)+' '+nivel+' L '+(x+4)+' '+(y+h)+' L '+(x+w-4)+' '+(y+h)+' L '+(x+w-2)+' '+nivel+' Z" fill="'+(liquido||AGUA)+'" fill-opacity=".75"'+(extra||'')+'/>' : '')+
+    '<path d="M'+x+' '+y+' L '+(x+4)+' '+(y+h)+' L '+(x+w-4)+' '+(y+h)+' L '+(x+w)+' '+y+'" fill="none" stroke="'+VIDRIO+'" stroke-width="3" stroke-linejoin="round"/>';
+}
+/* el tripode: lo que se calienta va encima y el mechero, debajo (si no, la llama asomaba por dentro del cazo) */
+const TRIPODE = '<rect x="106" y="100" width="108" height="5" rx="2" fill="#6b7a99"/><line x1="114" y1="104" x2="102" y2="170" stroke="#6b7a99" stroke-width="4"/><line x1="206" y1="104" x2="218" y2="170" stroke="#6b7a99" stroke-width="4"/>';
+const plato = '<ellipse cx="160" cy="164" rx="80" ry="9" fill="#ffffff" stroke="#b9c3d6" stroke-width="2"/>';
+function cubos(cls){ return [[118,128],[146,122],[174,128]].map(p=>'<g class="'+(cls||'')+'"><rect x="'+p[0]+'" y="'+p[1]+'" width="28" height="28" rx="5" fill="#e8f6ff" stroke="#8cc0e2" stroke-width="2"/><path d="M'+(p[0]+6)+' '+(p[1]+7)+' l8 -2" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>').join(""); }
+function charco(cls){ return '<ellipse class="'+(cls||'')+'" cx="160" cy="160" rx="62" ry="6" fill="'+AGUA+'" fill-opacity=".85"/>'; }
+
+const ESCENAS = {
+  hielo: e => {
+    let s = mesa + plato;
+    if(e==="antes") s += etq("Antes") + cubos();
+    if(e==="hace")   s += etq("Al sol…") + sol() + cubos("desaparece") + charco("aparece");
+    if(e==="despues")s += etq("Después") + charco();
+    if(e==="vuelve") s += etq("Al congelador…") + frio() + charco("desaparece") + cubos("aparece");
+    if(e==="vuelta") s += etq("Tras intentar volver atrás") + frio() + cubos();
+    return s;
+  },
+  sal: e => {
+    let s = mesa;
+    if(e==="antes")  s += etq("Antes") + vaso(120,80,80,90,100) + '<path d="M228 170 L250 146 L272 170 Z" fill="#fff" stroke="#c9cfdc" stroke-width="2"/><text x="250" y="186" text-anchor="middle" font-size="11" fill="#4a5980">sal</text>';
+    if(e==="hace")   s += etq("Echo la sal y remuevo…") + vaso(120,80,80,90,100) + [130,145,160,175,188].map((x,i)=>'<rect class="cae" x="'+x+'" y="110" width="4" height="4" fill="#fff" stroke="#c9cfdc" style="animation-delay:'+(i*.2)+'s"/>').join("") + '<line x1="190" y1="60" x2="160" y2="150" stroke="#9aa3b5" stroke-width="4" stroke-linecap="round"/>';
+    if(e==="despues")s += etq("Después: ¿dónde está la sal?") + vaso(120,80,80,90,100);
+    if(e==="vuelve") s += etq("Lo caliento hasta que se va el agua…") + mechero(160,true) + TRIPODE + vaso(120,40,80,60,52,null,' class="desaparece"') + humo(160,40,'#dbe4f2');
+    if(e==="vuelta") s += etq("Tras intentar volver atrás") + mechero(160,false) + TRIPODE + vaso(120,40,80,60,null) + '<path d="M125 93 L195 93 L194 99 L126 99 Z" fill="#fff" stroke="#c9cfdc"/>'+'<text x="262" y="80" text-anchor="middle" font-size="12" fill="#1f9d5a">¡la sal sigue ahí!</text>';
+    return s;
+  },
+  papel: e => {
+    let s = mesa + plato;
+    const hoja = '<path d="M112 160 L132 120 L210 120 L190 160 Z" fill="#fff" stroke="#b9c3d6" stroke-width="2"/>'+[130,136,142,148].map(y=>'<line x1="'+(138-(y-120)/2)+'" y1="'+y+'" x2="'+(200-(y-120)/2)+'" y2="'+y+'" stroke="#d9dfea" stroke-width="2"/>').join("");
+    const ceniza = '<path d="M120 162 C 130 150, 150 156, 160 148 C 172 154, 190 150, 200 162 Z" fill="#2b2b2b"/><path d="M140 158 l10 -6 l8 5" stroke="#555" stroke-width="2" fill="none"/>';
+    if(e==="antes")  s += etq("Antes") + hoja;
+    if(e==="hace")   s += etq("Le acerco una llama…") + hoja + '<g transform="translate(5,10)">'+mechero(160,true).replace(/<rect[^>]*>/g,'')+'</g>' + humo(160,90) + '<path d="M150 160 L160 140 L185 140 L176 160 Z" fill="#3a2a1a" opacity=".8"/>';
+    if(e==="despues")s += etq("Después") + ceniza + humo(160,120,'#c2c8d4');
+    if(e==="vuelve") s += etq("Intento recuperar el papel…") + ceniza;
+    if(e==="vuelta") s += etq("Tras intentar volver atrás") + ceniza + '<text x="160" y="100" text-anchor="middle" font-size="40" fill="#d64040">✕</text>';
+    return s;
+  },
+  vinagre: e => {
+    let s = mesa;
+    const botella = (liq, extra) => '<path d="M130 170 L130 110 C130 95,145 92,148 80 L148 62 L172 62 L172 80 C175 92,190 95,190 110 L190 170 Z" fill="#fff" fill-opacity=".5" stroke="'+VIDRIO+'" stroke-width="3"/>'+
+      '<path d="M133 168 L133 128 L187 128 L187 168 Z" fill="'+liq+'" fill-opacity=".75"/>' + (extra||'');
+    const globoChico = '<path d="M148 62 C140 50,148 36,160 36 C172 36,180 50,172 62 Z" fill="#ff6b6b"/><circle cx="156" cy="50" r="2" fill="#fff"/><circle cx="163" cy="46" r="2" fill="#fff"/>';
+    const globoGrande = cls => '<g class="'+cls+'"><ellipse cx="160" cy="34" rx="36" ry="32" fill="#ff6b6b"/><path d="M148 62 L172 62 L166 58 L154 58 Z" fill="#e05555"/><ellipse cx="148" cy="22" rx="8" ry="5" fill="#fff" opacity=".5"/></g>';
+    if(e==="antes")  s += etq("Antes: vinagre, y bicarbonato en el globo") + botella('#f3e3a6') + globoChico;
+    if(e==="hace")   s += etq("Levanto el globo y cae el bicarbonato…") + botella('#f3e3a6', burbujas(138,182,160,14)) + globoGrande("infla");
+    if(e==="despues")s += etq("Después") + botella('#f6efcf', burbujas(138,182,160,6)) + globoGrande("");
+    if(e==="vuelve") s += etq("Intento separarlos otra vez…") + botella('#f6efcf') + globoGrande("");
+    if(e==="vuelta") s += etq("Tras intentar volver atrás") + botella('#f6efcf') + globoGrande("") + '<text x="245" y="110" text-anchor="middle" font-size="40" fill="#d64040">✕</text>';
+    return s;
+  },
+  clavo: e => {
+    let s = mesa;
+    /* anim: el hierro pasa de gris a marrón rojizo mientras «pasan los días» */
+    const A = anim => anim ? '<animate attributeName="fill" from="#8a9099" to="#a0522d" dur="1.8s" fill="freeze"/>' : '';
+    const clavo = (color, anim) => '<g transform="rotate(18 160 125)"><rect x="156" y="88" width="8" height="70" rx="2" fill="'+color+'">'+A(anim)+'</rect>'+
+      '<rect x="148" y="84" width="24" height="7" rx="2" fill="'+color+'">'+A(anim)+'</rect><path d="M156 158 L160 168 L164 158 Z" fill="'+color+'">'+A(anim)+'</path></g>';
+    const manchas = '<g transform="rotate(18 160 125)"><circle cx="160" cy="105" r="4" fill="#7a3518"/><circle cx="159" cy="128" r="5" fill="#8b3d1a"/><circle cx="161" cy="146" r="3" fill="#7a3518"/></g>';
+    if(e==="antes")  s += etq("Antes: un clavo de hierro en agua") + vaso(120,70,80,100,95) + clavo('#8a9099');
+    if(e==="hace")   s += etq("Pasan los días…") + vaso(120,70,80,100,95) + clavo('#8a9099', true) + '<text x="262" y="60" text-anchor="middle" font-size="26">📅</text>';
+    if(e==="despues")s += etq("Después de una semana") + vaso(120,70,80,100,95,'#c9a27a') + clavo('#a0522d') + manchas;
+    if(e==="vuelve") s += etq("Lo saco y lo seco…") + clavo('#a0522d') + manchas;
+    if(e==="vuelta") s += etq("Tras intentar volver atrás") + clavo('#a0522d') + manchas + '<text x="245" y="110" text-anchor="middle" font-size="40" fill="#d64040">✕</text>';
+    return s;
+  },
+  agua: e => {
+    let s = mesa;
+    const cazo = (nivel, extra) => '<path d="M110 100 L116 140 L204 140 L210 100" fill="#fff" fill-opacity=".4"/>'+
+      '<path d="M112 '+nivel+' L116 140 L204 140 L208 '+nivel+' Z" fill="'+AGUA+'" fill-opacity=".75"'+(extra||'')+'/>'+
+      '<path d="M110 100 L116 140 L204 140 L210 100" fill="none" stroke="#6b7a99" stroke-width="4" stroke-linejoin="round"/><line x1="210" y1="104" x2="262" y2="96" stroke="#6b7a99" stroke-width="6" stroke-linecap="round"/>';
+    const tapa = '<rect x="104" y="66" width="112" height="8" rx="3" fill="#b9c3d6"/><rect x="150" y="58" width="20" height="8" rx="3" fill="#9aa3b5"/>';
+    if(e==="antes")  s += etq("Antes: agua en un cazo") + mechero(160,false) + TRIPODE + '<g transform=\"translate(0,-40)\">' + cazo(108) + '</g>';
+    if(e==="hace")   s += etq("La caliento hasta que hierve…") + mechero(160,true) + TRIPODE + '<g transform=\"translate(0,-40)\">' + cazo(108) + burbujas(122,198,136,16) + humo(140,90,'#e3e9f4') + humo(180,92,'#e3e9f4') + '</g>';
+    if(e==="despues")s += etq("Después: hierve y sale vapor") + mechero(160,true) + TRIPODE + '<g transform=\"translate(0,-40)\">' + cazo(118) + burbujas(122,198,136,10) + humo(160,90,'#e3e9f4') + '</g>';
+    if(e==="vuelve") s += etq("Pongo una tapa fría encima…") + mechero(160,true) + TRIPODE + '<g transform=\"translate(0,-40)\">' + cazo(118) + humo(160,90,'#e3e9f4') + tapa + [120,140,160,180,200].map((x,i)=>'<circle class="aparece" cx="'+x+'" cy="'+(79+i%2*3)+'" r="3.5" fill="'+AGUA+'" style="animation-delay:'+(i*.2)+'s"/>').join("") + '</g>';
+    if(e==="vuelta") s += etq("Tras intentar volver atrás") + mechero(160,false) + TRIPODE + '<g transform=\"translate(0,-40)\">' + cazo(118) + tapa + [120,140,160,180,200].map((x,i)=>'<circle cx="'+x+'" cy="'+(79+i%2*3)+'" r="3.5" fill="'+AGUA+'"/>').join("") + '</g>' + '<text x="262" y="128" text-anchor="middle" font-size="12" fill="#1f9d5a">¡es agua</text><text x="262" y="143" text-anchor="middle" font-size="12" fill="#1f9d5a">otra vez!</text>';
+    return s;
+  },
+  huevo: e => {
+    let s = mesa;
+    const sarten = '<ellipse cx="160" cy="138" rx="74" ry="14" fill="#3d4352"/><ellipse cx="160" cy="134" rx="66" ry="10" fill="#535a6b"/><line x1="232" y1="136" x2="296" y2="128" stroke="#3d4352" stroke-width="8" stroke-linecap="round"/>';
+    /* anim: la clara pasa de transparente a blanca */
+    const clara = (op, anim) => '<path d="M120 134 C 118 122, 150 120, 160 123 C 178 118, 204 124, 198 134 C 190 142, 128 142, 120 134 Z" fill="#ffffff" fill-opacity="'+op+'" stroke="#e7d9b0" stroke-width="2">'+
+      (anim ? '<animate attributeName="fill-opacity" from=".3" to="1" dur="1.8s" fill="freeze"/>' : '')+'</path>';
+    const yema = '<ellipse cx="160" cy="129" rx="13" ry="9" fill="#ffb300"/><ellipse cx="156" cy="126" rx="4" ry="2.5" fill="#ffe08a"/>';
+    if(e==="antes")  s += etq("Antes: un huevo crudo en la sartén") + mechero(160,false).replace('y="150"','y="152"') + TRIPODE + '<g transform=\"translate(0,-52)\">' + sarten + clara('.3') + yema + '</g>';
+    if(e==="hace")   s += etq("Enciendo el fuego…") + mechero(160,true) + TRIPODE + '<g transform=\"translate(0,-52)\">' + sarten + clara('.3', true) + yema + humo(130,110,'#e3e9f4') + '</g>';
+    if(e==="despues")s += etq("Después") + mechero(160,true) + TRIPODE + '<g transform=\"translate(0,-52)\">' + sarten + clara('1') + yema + '<path d="M124 134 C 126 140, 196 140, 196 132" stroke="#e2b04a" stroke-width="3" fill="none"/>' + '</g>';
+    if(e==="vuelve") s += etq("Lo enfrío para que vuelva a ser crudo…") + frio() + mechero(160,false) + TRIPODE + '<g transform=\"translate(0,-52)\">' + sarten + clara('1') + yema + '</g>';
+    if(e==="vuelta") s += etq("Tras intentar volver atrás") + mechero(160,false) + TRIPODE + '<g transform=\"translate(0,-52)\">' + sarten + clara('1') + yema + '<text x="245" y="100" text-anchor="middle" font-size="40" fill="#d64040">✕</text>' + '</g>';
+    return s;
+  }
+};
+/* el rótulo, siempre encima de todo y sobre una franja blanca: el globo o el vaso lo tapaban */
+function svg(id, e){
+  let c = ESCENAS[id](e);
+  const m = c.match(/<text class="etq"[^>]*>([^<]*)<\/text>/);
+  if(m){ c = c.replace(m[0], '') + '<rect x="6" y="8" width="'+Math.round(m[1].length*7.1+14)+'" height="20" rx="6" fill="#ffffff" fill-opacity=".92"/>' + m[0]; }
+  return '<svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+id+': '+e+'">'+c+'</svg>';
+}
+
+/* ---------------------------------------------------------------- los experimentos */
+const EXP = [
+  {id:"hielo", ico:"🧊", t:"El hielo al sol", hacer:"Ponerlo al sol", volver:"Meterlo en el congelador", vuelve:true, tipo:"f",
+   pistas:[], porque:"Es la misma sustancia: el hielo derretido sigue siendo agua, y al congelarla vuelve a ser hielo.",
+   msgV:"¡Ha vuelto! El agua se ha convertido otra vez en hielo."},
+  {id:"sal", ico:"🧂", t:"Sal en agua", hacer:"Echar la sal y remover", volver:"Calentar hasta que se vaya el agua", vuelve:true, tipo:"f",
+   pistas:[], porque:"La sal no ha desaparecido: está mezclada con el agua (el agua sabe salada). Al evaporar el agua, la sal vuelve a aparecer.",
+   msgV:"¡Ha vuelto! Al irse el agua, la sal aparece otra vez en el fondo."},
+  {id:"papel", ico:"🔥", t:"El papel que arde", hacer:"Acercar una llama", volver:"Intentar recuperar el papel", vuelve:false, tipo:"q",
+   pistas:["color","gas","olor","luz","atras"], porque:"Aparecen sustancias nuevas: la ceniza negra y el humo. Da luz y calor, huele a quemado y no se puede volver atrás.",
+   msgV:"No se puede: la ceniza y el humo no vuelven a ser papel."},
+  {id:"vinagre", ico:"🎈", t:"Vinagre y bicarbonato", hacer:"Dejar caer el bicarbonato", volver:"Intentar separarlos otra vez", vuelve:false, tipo:"q",
+   pistas:["gas","atras"], porque:"Salen burbujas de un gas nuevo (dióxido de carbono) que infla el globo, y no se puede volver atrás.",
+   msgV:"No se puede: el gas que hinchó el globo es una sustancia nueva."},
+  {id:"clavo", ico:"🔩", t:"El clavo que se oxida", hacer:"Esperar una semana", volver:"Sacarlo y secarlo", vuelve:false, tipo:"q",
+   pistas:["color","atras"], porque:"El hierro se ha convertido en óxido, una sustancia nueva de color marrón rojizo. Aunque lo seques, sigue oxidado.",
+   msgV:"No se puede: aunque lo seques, el óxido sigue ahí."},
+  {id:"agua", ico:"♨️", t:"El agua que hierve", hacer:"Calentar el cazo", volver:"Poner una tapa fría", vuelve:true, tipo:"f",
+   pistas:[], porque:"Las burbujas son vapor de agua: es la misma agua en forma de gas. Al tocar la tapa fría vuelve a ser agua líquida.",
+   msgV:"¡Ha vuelto! El vapor se convierte otra vez en gotas de agua.",
+   notaPistas:"sí salen burbujas de gas, pero son de la misma agua: no es una pista de cambio químico, porque se puede volver atrás",
+   ojo:"Ojo: aquí SÍ salen burbujas de gas… pero ese gas es la misma agua. Una sola pista no basta: mira si se puede volver atrás."},
+  {id:"huevo", ico:"🍳", t:"El huevo que se fríe", hacer:"Encender el fuego", volver:"Enfriarlo", vuelve:false, tipo:"q",
+   pistas:["color","olor","atras"], porque:"La clara pasa de transparente a blanca y huele a huevo frito: hay sustancias nuevas. Al enfriarlo no vuelve a ser crudo.",
+   msgV:"No se puede: el huevo frito no vuelve a ser crudo."}
+];
+
+/* ---------------------------------------------------------------- la parte 1: tres parejas */
+const PAREJAS = [["hielo","papel"],["sal","clavo"],["agua","huevo"]];
+const P1 = ["¿En qué se parecen el hielo al sol y el papel que arde? ¿En qué se diferencian?",
+            "¿En qué se parecen la sal en agua y el clavo que se oxida? ¿En qué se diferencian?",
+            "¿En qué se parecen el agua que hierve y el huevo que se fríe? ¿En qué se diferencian?",
+            "Mira los tres de la DERECHA. ¿Qué tienen en común que no tienen los de la izquierda?"];
+
+/* ---------------------------------------------------------------- la parte 3: el reto */
+const OPC_PISTA = [["","Elige la pista…"],["ninguna","Ninguna: es la misma sustancia"]].concat(PISTAS);
+const RETO = [
+  {t:"Fundir chocolate para hacer una tarta", tipo:"f", vale:["ninguna"], porq:"Al enfriarse vuelve a ser chocolate sólido: es la misma sustancia."},
+  {t:"La leche que se agria en la nevera", tipo:"q", vale:["olor","atras"], porq:"Huele y sabe distinto, y no vuelve a ser leche fresca: hay una sustancia nueva."},
+  {t:"Los fuegos artificiales de las fiestas", tipo:"q", vale:["luz","gas","color","atras"], porq:"Dan luz, calor, humo y colores: la pólvora se transforma en sustancias nuevas."},
+  {t:"Una pastilla efervescente en un vaso de agua", tipo:"q", vale:["gas","atras"], porq:"Salen burbujas de un gas que antes no estaba: es una sustancia nueva."},
+  {t:"Una manzana cortada que se pone marrón", tipo:"q", vale:["color","atras"], porq:"Cambia de color porque la manzana reacciona con el aire."},
+  {t:"Hacer cubitos de hielo en el congelador", tipo:"f", vale:["ninguna"], porq:"El agua sigue siendo agua, ahora sólida: si la dejas fuera, vuelve a ser líquida."},
+  {t:"Inflar un globo soplando", tipo:"f", vale:["ninguna"], porq:"Dentro está el mismo aire que soplas: no aparece nada nuevo."}
+];
+const VELA = {t:"Una vela encendida. ¿Qué cambios hay?",
+  ops:["Dos: uno físico (la cera se derrite) y uno químico (la cera y la mecha arden)",
+       "Solo uno, físico: la cera se derrite",
+       "Solo uno, químico: la vela arde",
+       "Ninguno: la vela sigue siendo una vela"], ok:0};
+const P3 = ["Termina la frase con tus palabras: «Un cambio químico es…»",
+            "El agua que hierve hace burbujas de gas y, aun así, es un cambio físico. ¿Por qué?"];
+
+/* ---------------------------------------------------------------- estado, SOLO en este navegador */
+const CLAVE = "cambia-o-se-transforma-v1";
+let E = {nombre:"", grupo:"", resp:{}, pegado:{}, lab:{}, reto:{ok:false, intentos:0, sel:{}, vela:null}};
+function cargar(){ try{ const t = localStorage.getItem(CLAVE); if(t) E = Object.assign(E, JSON.parse(t)); }catch(e){} }
+function guardar(){ try{ localStorage.setItem(CLAVE, JSON.stringify(E)); }catch(e){} }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const letras = t => (t||"").replace(/\s+/g,"").length;
+const okResp = c => letras(E.resp[c]) >= MIN;
+const L = id => (E.lab[id] = E.lab[id] || {hecho:false, vuelta:false, pistas:[], tipo:null, ok:false, intentos:0});
+
+function ganchoHecho(){ return P1.every((_,i)=>okResp("p1-"+i)); }
+function expHecho(x){ const l = L(x.id); return l.hecho && l.vuelta && l.ok && okResp("lab-"+x.id); }
+function labHecho(){ return EXP.every(expHecho); }
+function retoHecho(){ return E.reto.ok && P3.every((_,i)=>okResp("p3-"+i)); }
+function estrellasExp(x){ const l = L(x.id); if(!l.ok) return 0; return l.intentos<=1?3:(l.intentos===2?2:1); }
+function estrellasReto(){ if(!E.reto.ok) return 0; const n=E.reto.intentos; return n<=1?3:(n===2?2:1); }
+function totalEstrellas(){ return EXP.reduce((a,x)=>a+estrellasExp(x),0) + estrellasReto(); }
+const MAXEST = EXP.length*3 + 3;
+
+function mostrar(id){ document.querySelectorAll("section").forEach(s=>s.classList.remove("activa")); $(id).classList.add("activa"); window.scrollTo(0,0); }
+
+/* textarea con cuenta de letras y aviso de pegado */
+function areaHtml(c, q){
+  return '<div class="preg"><p>'+esc(q)+'</p><textarea data-c="'+c+'" rows="2">'+esc(E.resp[c]||"")+'</textarea>'+
+         '<div class="cuenta" id="cu-'+c+'"></div><div id="pe-'+c+'"></div></div>';
+}
+function enlazarAreas(alCambiar){
+  document.querySelectorAll("textarea[data-c]").forEach(t=>{
+    const c = t.dataset.c;
+    const cuenta = ()=>{ const n = letras(t.value), el = $("cu-"+c);
+      el.textContent = n >= MIN ? "✓ Suficiente" : "Escribe un poco más ("+n+" de "+MIN+" letras)";
+      el.className = "cuenta"+(n>=MIN?" ok":""); };
+    t.addEventListener("input", ()=>{ E.resp[c] = t.value; guardar(); cuenta(); if(alCambiar) alCambiar(); });
+    t.addEventListener("paste", ()=>{ E.pegado[c] = true; guardar();
+      $("pe-"+c).innerHTML = '<div class="aviso-pega">Has pegado texto. La respuesta tiene que estar <b>escrita con tus palabras</b>: en la hoja que entregas saldrá marcada como «texto pegado».</div>'; });
+    cuenta();
+    if(E.pegado[c]) $("pe-"+c).innerHTML = '<div class="aviso-pega">Esta respuesta tiene texto pegado. Mejor escríbela con tus palabras.</div>';
+  });
+}
+
+/* ---------------------------------------------------------------- mapa */
+function pintarMapa(){
+  const partes = [
+    {id:"vGancho", n:"Parte 1", t:"¿En qué se parecen?", s:"Tres parejas de cambios: mira el antes y el después", hecho:ganchoHecho(), abre:pintarGancho},
+    {id:"vLab", n:"Parte 2", t:"El laboratorio", s:"Siete experimentos: hazlos e intenta volver atrás", hecho:labHecho(), abre:pintarLab,
+     extra: EXP.filter(expHecho).length + " de " + EXP.length + " experimentos"},
+    {id:"vReto", n:"Parte 3", t:"Reto final", s:"Situaciones nuevas: ¿físico o químico?", hecho:retoHecho(), abre:pintarReto}
+  ];
+  const hechas = partes.filter(p=>p.hecho).length;
+  $("quien").textContent = E.nombre + (E.grupo ? " · "+E.grupo : "");
+  $("estrellas").textContent = "⭐ " + totalEstrellas() + " / " + MAXEST;
+  $("prog").style.width = (100*hechas/3) + "%";
+  $("progTxt").textContent = hechas + " de 3 partes completadas";
+  $("partes").innerHTML = partes.map((p,k)=>'<button class="parte'+(p.hecho?' hecha':'')+'" data-k="'+k+'"><span class="n">'+p.n+'</span><b>'+p.t+'</b><small>'+p.s+'</small>'+(p.extra?'<small><b>'+p.extra+'</b></small>':'')+'</button>').join("");
+  document.querySelectorAll(".parte").forEach(b=>b.addEventListener("click",()=>partes[Number(b.dataset.k)].abre()));
+  $("btnEntregar").textContent = hechas===3 ? "🏆 ¡Todo hecho! Ver mi trabajo y entregarlo" : "Ver mi trabajo y entregarlo";
+  mostrar("mapa");
+}
+
+/* ---------------------------------------------------------------- parte 1 */
+function pintarGancho(){
+  let h = '<span class="quien" style="color:var(--ink-soft)">Parte 1</span><h2>¿En qué se parecen?</h2>'+
+    '<p class="intro">Tres parejas de cambios. Pulsa «Antes» y «Después» y fíjate bien: en cada pareja, ¿qué tiene el de la derecha que no tiene el de la izquierda?</p>';
+  PAREJAS.forEach((p,k)=>{
+    h += '<h3>Pareja '+(k+1)+'</h3><div class="parejas">'+p.map(id=>{ const x = EXP.find(e=>e.id===id);
+      return '<div><p class="pareja-t">'+x.ico+' '+x.t+'</p><div class="escena" id="g-'+id+'">'+svg(id,"antes")+'</div>'+
+        '<div class="fila centro" style="margin-top:6px"><button class="btn claro" data-g="'+id+'" data-e="antes">Antes</button><button class="btn claro" data-g="'+id+'" data-e="despues">Después</button></div></div>'; }).join("")+'</div>';
+    h += areaHtml("p1-"+k, P1[k]);
+  });
+  h += areaHtml("p1-3", P1[3]);
+  h += '<div class="pie"><span class="falta" id="falta1"></span><button class="btn principal" id="btnFin1">Parte 1 hecha →</button></div>';
+  $("cartaGancho").innerHTML = h;
+  document.querySelectorAll("[data-g]").forEach(b=>b.addEventListener("click",()=>{ $("g-"+b.dataset.g).innerHTML = svg(b.dataset.g, b.dataset.e); }));
+  const pie = ()=>{ const f = P1.filter((_,i)=>!okResp("p1-"+i)).length; $("falta1").textContent = f ? (f===1?"Te falta 1 respuesta.":"Te faltan "+f+" respuestas.") : ""; $("btnFin1").disabled = !!f; };
+  enlazarAreas(pie); pie();
+  $("btnFin1").addEventListener("click", pintarMapa);
+  mostrar("vGancho");
+}
+
+/* ---------------------------------------------------------------- parte 2 */
+function pintarLab(){
+  $("exps").innerHTML = EXP.map((x,k)=>'<button class="exp-b'+(expHecho(x)?' hecha':'')+'" data-k="'+k+'"><span class="ico">'+x.ico+'</span><b>'+x.t+'</b><small>'+
+    (expHecho(x) ? "⭐".repeat(estrellasExp(x)) : (L(x.id).hecho ? "empezado" : "sin hacer"))+'</small></button>').join("");
+  document.querySelectorAll(".exp-b").forEach(b=>b.addEventListener("click",()=>pintarExp(Number(b.dataset.k))));
+  mostrar("vLab");
+}
+let ocupado = false;
+function pintarExp(k){
+  const x = EXP[k], l = L(x.id);
+  const estado = l.vuelta ? "vuelta" : (l.hecho ? "despues" : "antes");
+  let h = '<span class="quien" style="color:var(--ink-soft)">Experimento '+(k+1)+' de '+EXP.length+'</span><h2>'+x.ico+' '+x.t+'</h2>'+
+    '<div class="lab-grid"><div><div class="escena" id="esc">'+svg(x.id, estado)+'</div>'+
+    '<div class="acciones"><button class="btn principal" id="btnHacer"'+(l.hecho?' disabled':'')+'>1. '+x.hacer+'</button>'+
+    '<button class="btn claro" id="btnVolverAtras"'+(!l.hecho||l.vuelta?' disabled':'')+'>2. '+x.volver+'</button>'+
+    '<button class="btn claro" id="btnRepetir">↺ Repetir</button></div>'+
+    '<div class="mensaje'+(l.vuelta?(x.vuelve?' si':' no'):'')+'" id="msg">'+(l.vuelta?x.msgV:'')+'</div>'+
+    (x.ojo ? '<div class="pistas-ayuda">'+x.ojo+'</div>' : '')+'</div><div>';
+  h += '<div class="paso"><b>3. ¿Qué pistas has visto?</b>'+PISTAS.map(p=>'<label class="chk"><input type="checkbox" data-p="'+p[0]+'"'+(l.pistas.indexOf(p[0])>=0?' checked':'')+'> '+p[1]+'</label>').join("")+'</div>';
+  h += '<div class="paso"><b>4. ¿Qué cambio es?</b><div class="elige"><button data-t="f">Físico<br><small style="font-weight:400">la misma sustancia</small></button>'+
+       '<button data-t="q">Químico<br><small style="font-weight:400">una sustancia nueva</small></button></div><div class="res" id="resTipo"></div></div>';
+  h += '</div></div>' + areaHtml("lab-"+x.id, "5. ¿Por qué lo sabes? Explícalo con tus palabras.");
+  h += '<div class="pie"><span class="falta" id="falta2"></span><div class="fila">'+
+       (k>0?'<button class="btn claro" id="btnAnt">← Anterior</button>':'')+
+       '<button class="btn principal" id="btnSig">'+(k<EXP.length-1?'Siguiente experimento →':'Volver al laboratorio')+'</button></div></div>';
+  $("cartaExp").innerHTML = h;
+
+  const pie = ()=>{
+    const f = [];
+    if(!l.hecho) f.push("hacer el cambio");
+    if(!l.vuelta) f.push("intentar volver atrás");
+    if(!l.ok) f.push("acertar qué cambio es");
+    if(!okResp("lab-"+x.id)) f.push("explicar por qué");
+    $("falta2").textContent = f.length ? "Te falta: " + f.join(", ") + "." : "✓ Experimento hecho " + "⭐".repeat(estrellasExp(x));
+    $("falta2").style.color = f.length ? "" : "var(--ok)";
+  };
+  const pintaTipo = ()=>{
+    document.querySelectorAll(".elige button").forEach(b=>{
+      b.className = ""; b.setAttribute("aria-pressed", String(l.tipo===b.dataset.t));
+      if(l.ok && b.dataset.t===x.tipo) b.className = "bien";
+      b.disabled = l.ok;
+    });
+    if(l.ok){
+      const vistas = x.notaPistas ? x.notaPistas : x.pistas.length ? x.pistas.map(p=>PISTAS.find(q=>q[0]===p)[1].toLowerCase()).join(", ") : "ninguna: no aparece nada nuevo";
+      $("resTipo").className = "res ok";
+      $("resTipo").innerHTML = "✓ ¡Correcto! " + "⭐".repeat(estrellasExp(x)) + '<br><span style="font-weight:400;color:#0d1b3e">'+esc(x.porque)+'<br><b>Pistas:</b> '+vistas+'.</span>';
+    }
+  };
+  const anima = (a, b, despues)=>{
+    ocupado = true; $("esc").innerHTML = svg(x.id, a);
+    setTimeout(()=>{ $("esc").innerHTML = svg(x.id, b); ocupado = false; despues(); }, 2000);
+  };
+  $("btnHacer").addEventListener("click", ()=>{ if(ocupado) return; $("btnHacer").disabled = true;
+    anima("hace","despues", ()=>{ l.hecho = true; guardar(); $("btnVolverAtras").disabled = false; pie(); }); });
+  $("btnVolverAtras").addEventListener("click", ()=>{ if(ocupado) return; $("btnVolverAtras").disabled = true;
+    anima("vuelve","vuelta", ()=>{ l.vuelta = true; guardar(); $("msg").textContent = x.msgV; $("msg").className = "mensaje " + (x.vuelve?"si":"no"); pie(); }); });
+  $("btnRepetir").addEventListener("click", ()=>{ if(ocupado) return;
+    $("esc").innerHTML = svg(x.id, "antes"); $("btnHacer").disabled = false; $("btnVolverAtras").disabled = true; $("msg").textContent = ""; $("msg").className = "mensaje"; });
+  document.querySelectorAll("[data-p]").forEach(c=>c.addEventListener("change", ()=>{
+    l.pistas = Array.from(document.querySelectorAll("[data-p]:checked")).map(i=>i.dataset.p); guardar(); }));
+  document.querySelectorAll(".elige button").forEach(b=>b.addEventListener("click", ()=>{
+    if(l.ok) return;
+    if(!l.hecho || !l.vuelta){ $("resTipo").className = "res no"; $("resTipo").textContent = "Primero haz el cambio e intenta volver atrás: así lo sabrás."; return; }
+    l.tipo = b.dataset.t; l.intentos = (l.intentos||0) + 1;
+    if(l.tipo === x.tipo){ l.ok = true; guardar(); pintaTipo(); pie(); }
+    else { guardar(); b.className = "mal";
+      $("resTipo").className = "res no";
+      $("resTipo").textContent = x.tipo==="f" ? "No es eso. ¿Has podido volver atrás? ¿Ha aparecido algo nuevo de verdad?" : "No es eso. ¿Ha aparecido una sustancia que antes no estaba? ¿Has podido volver atrás?"; }
+  }));
+  enlazarAreas(pie); pintaTipo(); pie();
+  if($("btnAnt")) $("btnAnt").addEventListener("click", ()=>pintarExp(k-1));
+  $("btnSig").addEventListener("click", ()=> k<EXP.length-1 ? pintarExp(k+1) : pintarLab());
+  mostrar("vExp");
+}
+
+/* ---------------------------------------------------------------- parte 3 */
+function pintarReto(){
+  const r = E.reto;
+  let h = '<span class="quien" style="color:var(--ink-soft)">Parte 3</span><h2>Reto final</h2>'+
+    '<p class="intro">Situaciones nuevas. En cada una, elige si es un cambio físico o químico y la pista que lo demuestra.</p>';
+  RETO.forEach((it,k)=>{
+    const s = r.sel[k] || {};
+    h += '<div class="item" id="it-'+k+'"><p>'+(k+1)+'. '+esc(it.t)+'</p>'+
+      '<select data-k="'+k+'" data-c="tipo"><option value="">¿Físico o químico?</option><option value="f"'+(s.tipo==="f"?' selected':'')+'>Físico</option><option value="q"'+(s.tipo==="q"?' selected':'')+'>Químico</option></select>'+
+      '<select data-k="'+k+'" data-c="pista">'+OPC_PISTA.map(o=>'<option value="'+o[0]+'"'+(s.pista===o[0]&&o[0]?' selected':'')+'>'+o[1]+'</option>').join("")+'</select>'+
+      '<div class="porq" id="pq-'+k+'"></div></div>';
+  });
+  h += '<div class="item" id="it-vela"><p>8. '+esc(VELA.t)+'</p><select id="selVela"><option value="">Elige…</option>'+
+    VELA.ops.map((o,i)=>'<option value="'+i+'"'+(String(r.vela)===String(i)?' selected':'')+'>'+esc(o)+'</option>').join("")+'</select><div class="porq" id="pq-vela"></div></div>';
+  h += '<div class="fila" style="margin-top:12px"><button class="btn principal" id="btnComprobar"'+(r.ok?' disabled':'')+'>Comprobar</button><span class="res" id="resReto"></span></div>';
+  h += areaHtml("p3-0", P3[0]) + areaHtml("p3-1", P3[1]);
+  h += '<div class="pie"><span class="falta" id="falta3"></span><button class="btn principal" id="btnFin3">Parte 3 hecha →</button></div>';
+  $("cartaReto").innerHTML = h;
+
+  const pie = ()=>{ const f = [];
+    if(!r.ok) f.push("acertar el reto");
+    const ab = P3.filter((_,i)=>!okResp("p3-"+i)).length; if(ab) f.push(ab===1?"1 respuesta":"2 respuestas");
+    $("falta3").textContent = f.length ? "Te falta: " + f.join(" y ") + "." : ""; $("btnFin3").disabled = !!f.length; };
+  const marca = (mostrarPorque)=>{
+    let malas = 0;
+    RETO.forEach((it,k)=>{ const s = r.sel[k]||{}, bien = s.tipo===it.tipo && it.vale.indexOf(s.pista)>=0;
+      if(!bien) malas++;
+      $("it-"+k).className = "item " + (s.tipo||s.pista ? (bien?"bien":"mal") : "");
+      $("pq-"+k).textContent = (bien && mostrarPorque) ? it.porq : ""; });
+    const bv = String(r.vela) === String(VELA.ok); if(!bv) malas++;
+    $("it-vela").className = "item " + (r.vela!==null && r.vela!=="" ? (bv?"bien":"mal") : "");
+    $("pq-vela").textContent = bv && mostrarPorque ? "La cera que se derrite sigue siendo cera; la que arde se convierte en humo y gases nuevos." : "";
+    return malas;
+  };
+  document.querySelectorAll("#cartaReto select[data-k]").forEach(s=>s.addEventListener("change", ()=>{
+    const k = s.dataset.k; r.sel[k] = r.sel[k] || {}; r.sel[k][s.dataset.c] = s.value; guardar(); }));
+  $("selVela").addEventListener("change", e=>{ r.vela = e.target.value; guardar(); });
+  $("btnComprobar").addEventListener("click", ()=>{
+    const vacias = RETO.filter((_,k)=>!(r.sel[k]&&r.sel[k].tipo&&r.sel[k].pista)).length + (r.vela===null||r.vela===""?1:0);
+    if(vacias){ $("resReto").className="res no"; $("resReto").textContent = "Te falta contestar " + vacias + "."; return; }
+    r.intentos = (r.intentos||0) + 1;
+    const malas = marca(true);
+    if(!malas){ r.ok = true; $("btnComprobar").disabled = true; document.querySelectorAll("#cartaReto select").forEach(s=>s.disabled=true);
+      $("resReto").className = "res ok"; $("resReto").textContent = "✓ ¡Todo bien! " + "⭐".repeat(estrellasReto()); }
+    else { $("resReto").className = "res no"; $("resReto").textContent = "Hay " + malas + (malas===1?" que no está bien":" que no están bien") + " (en rojo). Cámbialas y vuelve a comprobar."; }
+    guardar(); pie();
+  });
+  if(r.ok){ marca(true); document.querySelectorAll("#cartaReto select").forEach(s=>s.disabled=true); $("resReto").className="res ok"; $("resReto").textContent = "✓ ¡Todo bien! " + "⭐".repeat(estrellasReto()); }
+  enlazarAreas(pie); pie();
+  $("btnFin3").addEventListener("click", pintarMapa);
+  mostrar("vReto");
+}
+
+/* ---------------------------------------------------------------- entrega */
+function respHtml(c, q){ const r = (E.resp[c]||"").trim();
+  return '<div class="r"><p class="q">'+esc(q)+'</p><p class="a">'+(r?esc(r):'<i>(sin responder)</i>')+'</p>'+(E.pegado[c]?'<p class="pegado">Esta respuesta tiene texto pegado.</p>':'')+'</div>'; }
+function pintarEntrega(){
+  const f = new Date().toLocaleDateString("es-ES");
+  let h = '<h2>¿Cambia o se transforma? El laboratorio</h2><p class="dato"><b>'+esc(E.nombre||"(sin nombre)")+'</b>'+(E.grupo?' · '+esc(E.grupo):'')+' · '+f+'</p>'+
+    '<p class="dato">Estrellas: '+totalEstrellas()+' / '+MAXEST+' · Experimentos hechos: '+EXP.filter(expHecho).length+' de '+EXP.length+'</p>';
+  h += '<h3>Parte 1 · ¿En qué se parecen?'+(ganchoHecho()?' ✓':' · sin terminar')+'</h3>' + P1.map((q,i)=>respHtml("p1-"+i,q)).join("");
+  h += '<h3>Parte 2 · El laboratorio'+(labHecho()?' ✓':' · sin terminar')+'</h3><table><tr><th>Experimento</th><th>¿Volvió atrás?</th><th>Pistas que marcó</th><th>Su respuesta</th></tr>'+
+    EXP.map(x=>{ const l = L(x.id);
+      return '<tr><td>'+esc(x.t)+'</td><td>'+(l.vuelta?(x.vuelve?"Sí":"No"):"no lo probó")+'</td><td>'+(l.pistas.length?esc(l.pistas.map(p=>PISTAS.find(q=>q[0]===p)[1]).join(", ")):"ninguna")+'</td><td>'+
+        (l.ok?(x.tipo==="f"?"Físico":"Químico")+" ✓ "+"⭐".repeat(estrellasExp(x)):"sin acertar")+'</td></tr>'; }).join("")+'</table>';
+  EXP.forEach(x=>{ h += respHtml("lab-"+x.id, x.t+": ¿por qué lo sabes?"); });
+  h += '<h3>Parte 3 · Reto final'+(retoHecho()?' ✓':' · sin terminar')+'</h3><p class="dato">'+(E.reto.ok?'Reto acertado '+"⭐".repeat(estrellasReto())+' ('+E.reto.intentos+(E.reto.intentos===1?' intento)':' intentos)'):'Reto sin acertar todavía')+'</p>';
+  h += P3.map((q,i)=>respHtml("p3-"+i,q)).join("");
+  $("hoja").innerHTML = h;
+  const faltan = [ganchoHecho(),labHecho(),retoHecho()].filter(v=>!v).length;
+  $("notaEntrega").innerHTML = (faltan ? '<b style="color:var(--coral)">Te faltan '+faltan+(faltan===1?' parte':' partes')+'. Puedes entregarlo así, pero mejor termínalo.</b><br>' : '') +
+    'Para entregarlo: pulsa «Guardar en PDF», elige «Guardar como PDF» como impresora y sube el archivo a Classroom.';
+  mostrar("entrega");
+}
+function textoEntrega(){
+  const f = new Date().toLocaleDateString("es-ES");
+  let t = "¿CAMBIA O SE TRANSFORMA? EL LABORATORIO\n"+E.nombre+(E.grupo?" · "+E.grupo:"")+" · "+f+"\nEstrellas: "+totalEstrellas()+" / "+MAXEST+"\n";
+  const r = (c,q)=>"\n"+q+"\n"+((E.resp[c]||"").trim()||"(sin responder)")+(E.pegado[c]?"\n[texto pegado]":"")+"\n";
+  t += "\n=== Parte 1 ===\n" + P1.map((q,i)=>r("p1-"+i,q)).join("");
+  t += "\n=== Parte 2 ===\n" + EXP.map(x=>{ const l=L(x.id); return "\n"+x.t+": "+(l.ok?(x.tipo==="f"?"físico":"químico")+" (acertado)":"sin acertar")+" · pistas: "+(l.pistas.join(", ")||"ninguna")+r("lab-"+x.id,"¿Por qué lo sabes?"); }).join("");
+  t += "\n=== Parte 3 ===\nReto: "+(E.reto.ok?"acertado":"sin acertar")+"\n" + P3.map((q,i)=>r("p3-"+i,q)).join("");
+  return t;
+}
+
+/* ---------------------------------------------------------------- arranque */
+cargar();
+$("nombre").value = E.nombre; $("grupo").value = E.grupo;
+if(E.nombre) $("btnEmpezar").textContent = "Seguir";
+$("btnEmpezar").addEventListener("click", ()=>{
+  const n = $("nombre").value.trim();
+  if(!n){ $("nombre").focus(); $("nombre").placeholder = "Escribe tu nombre para empezar"; return; }
+  E.nombre = n; E.grupo = $("grupo").value.trim(); guardar(); pintarMapa();
+});
+document.querySelectorAll(".volver").forEach(b=>b.addEventListener("click", pintarMapa));
+$("btnAlLab").addEventListener("click", pintarLab);
+$("btnEntregar").addEventListener("click", pintarEntrega);
+$("btnPdf").addEventListener("click", ()=>window.print());
+$("btnTxt").addEventListener("click", ()=>{
+  const blob = new Blob([textoEntrega()], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "Cambia o se transforma - " + (E.nombre||"sin nombre") + ".txt";
+  document.body.appendChild(a); a.click(); a.remove();
+});
+})();
+</script>
+</body>
+</html>
