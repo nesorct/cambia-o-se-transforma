@@ -5,6 +5,8 @@ unos 50 minutos. Va después de la hoja de la sesión 0 («¿Cambia o se transfo
 sustancia** o **una sustancia nueva**, y las cinco pistas (color, gas, olor, luz o calor, y que no se puede volver atrás).
 El clasificador de situaciones **no** está aquí, porque ya se trabajó en la hoja.
 
+**Enlace:** https://nesorct.github.io/cambia-o-se-transforma/
+
 Un fichero HTML suelto, sin instalar nada. Con internet carga la fuente Lexend; sin él, usa la del sistema.
 
 ## Las tres partes
